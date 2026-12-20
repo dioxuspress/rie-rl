@@ -38,12 +38,17 @@ jobs:
       - name: Clippy workspace (zero unwrap/expect)
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - name: Run workspace unit tests
+      - name: Run workspace unit tests (all 13 crates)
         run: cargo test --workspace
 
       - name: Check Apple Metal feature compilation
         if: runner.os == 'macOS'
-        run: cargo check --workspace --exclude rie-rl-wasm-policy --features metal
+        run: >
+          cargo check --workspace
+          --exclude rie-rl-wasm-policy
+          --exclude rie-rl-verifier-server
+          --exclude rie-rl-py2wasm
+          --features metal
 
   wasm-policy:
     runs-on: ubuntu-latest
@@ -64,3 +69,32 @@ jobs:
           SIZE=$(wc -c < "$WASM" | tr -d ' ')
           echo "rie_rl_wasm_policy.wasm size: ${SIZE} bytes"
           test "$SIZE" -le 1024
+
+  hybrid-bridges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust stable with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build hybrid bridge release binaries
+        run: cargo build --release -p rie-rl-verifier-server -p rie-rl-py2wasm
+
+      - name: Python verl/TRL <-> Rust verifier loopback self-test & benchmark
+        run: >
+          python3 crates/rie-rl-verifier-server/python/verl_trl_adapter.py
+          --spawn-server target/release/rie-rl-verifier-server
+          --self-test --bench --batches 20 --batch-size 32 --workers 4
+
+      - name: PyTorch Safetensors -> Rust no_std/wasm32 3-way parity gate (tanh & relu)
+        run: |
+          python3 crates/rie-rl-py2wasm/python/verify_pipeline.py \
+            --bin target/release/rie-rl-py2wasm --activation tanh --bench-iters 50000
+          python3 crates/rie-rl-py2wasm/python/verify_pipeline.py \
+            --bin target/release/rie-rl-py2wasm --activation relu --bench-iters 50000

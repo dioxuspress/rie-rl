@@ -11,6 +11,8 @@ members = [
   "crates/rie-rl-v09",
   "crates/rie-rl-v10",
   "crates/rie-rl-wasm-policy",
+  "crates/rie-rl-verifier-server",
+  "crates/rie-rl-py2wasm",
 ]
 resolver = "2"
 
