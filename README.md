@@ -7,13 +7,13 @@
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_Edition-orange.svg)](https://www.rust-lang.org/)
 [![Burn 0.22.1](https://img.shields.io/badge/Burn-0.22.1-red.svg)](https://burn.dev/)
 
-**Zero-Python, single-binary, zero-`unwrap()` Reinforcement Learning engine in pure Rust**, built on **Burn `0.22.1`** and **CubeCL `0.11`**.
+**Zero-Python, single-binary, zero-`unwrap()` Reinforcement Learning engine & industrial Rust x Python RL bridge suite**, built on **Burn `0.22.1`** and **CubeCL `0.11`**.
 
-`rie-rl` evolves cleanly across **10 progressive crates (`v0.1.0` -> `v1.0.0`)** plus a **zero-dependency `wasm32-unknown-unknown` policy runtime (`rie-rl-wasm-policy`)**—spanning zero-GIL Rayon vectorized environments, Double+Dueling+PER DQN, dual-mask GAE/A2C, 12-detail PPO, TD3/SAC, cache-friendly Arena MCTS + AlphaZero, DreamerV3 RSSM world models, LLM RLVR (`GRPO` / `Dr.GRPO` / `DAPO`), multi-turn Agentic RL with Tokio bounded sandbox pools & Safetensors hot-reload, asynchronous IMPALA V-Trace, a single-pass CubeCL `#[cube(launch)]` fused PPO-Clip GPU kernel, and `SafetyWatchdog` auto-rollback.
+`rie-rl` spans **13 crates** in a single Cargo Workspace: **10 progressive pure-Rust RL crates (`v0.1.0` -> `v1.0.0`)**, **1 zero-dependency `wasm32-unknown-unknown` policy runtime (`rie-rl-wasm-policy`)**, plus **2 production Rust x Python hybrid bridges**—a high-concurrency RLVR Verifier microservice (`rie-rl-verifier-server` with drop-in `verl` / HuggingFace `TRL` Python adapters) and a zero-runtime PyTorch `.safetensors` -> Rust `#![no_std]` / `wasm32` edge compiler (`rie-rl-py2wasm`).
 
-Every chapter crate is numerically cross-checked against **PyTorch `2.8.0`** golden references to **`<= 1e-5`** (`verify_pytorch.py` + `parity_summary.json`) and enforces `clippy::unwrap_used = "deny"`, `clippy::expect_used = "deny"`, and `clippy::undocumented_unsafe_blocks = "deny"` workspace-wide.
+Every core crate is numerically cross-checked against **PyTorch `2.8.0`** golden references to **`<= 1e-5`** (`verify_pytorch.py` + `parity_summary.json`), and the entire workspace enforces `clippy::unwrap_used = "deny"`, `clippy::expect_used = "deny"`, and `clippy::undocumented_unsafe_blocks = "deny"`.
 
-- **Companion 40-Part Column (Chinese)**: [Rust / Burn Reinforcement Learning Engine from Scratch](https://rustineverything.app/course/rust-rl-burn)
+- **Companion 11-Chapter / 42-Part Column (Chinese)**: [Rust / Burn Reinforcement Learning Engine from Scratch](https://rustineverything.app/course/rust-rl-burn)
 - **Interactive WASM RL Atlas (Bilingual, 9 algorithms / 13 live labs)**: [rustineverything.app/ai/rl](https://rustineverything.app/ai/rl?lang=en)
 - **Engineering Case Study**: [rustineverything.app/case/rie-rl](https://rustineverything.app/case/rie-rl)
 
@@ -24,16 +24,16 @@ Every chapter crate is numerically cross-checked against **PyTorch `2.8.0`** gol
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/arch.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/arch.light.svg">
-  <img alt="rie-rl v1.0.0 Pure-Rust Reinforcement Learning Engine Architecture" src="docs/images/arch.light.svg">
+  <img alt="rie-rl Pure-Rust RL Engine and Rust x Python Hybrid Bridges Architecture" src="docs/images/arch.light.svg">
 </picture>
 
 ---
 
-## Workspace Map & Verified PyTorch `2.8.0` Parity Ledger
+## Workspace Map (13 Crates) & Verified Numerical Parity Ledger
 
-All crates live in a single Cargo Workspace (`edition = "2024"`, `burn = "=0.22.1"`). Benchmarks below were measured on Apple Silicon (CPU Flex / Metal) and verified against PyTorch `2.8.0` (`<= 1e-5` tolerance):
+All 13 crates live in a single Cargo Workspace (`edition = "2024"`, `burn = "=0.22.1"`). Benchmarks below were measured on Apple Silicon (CPU Flex / Metal) and verified against PyTorch `2.8.0` / Python golden references:
 
-| Crate | Version | Core Algorithms & Systems | Key Measured Results | PyTorch `2.8.0` Max Error |
+| Crate | Version | Core Algorithms & Systems | Key Measured Results | Max Parity Error |
 | :--- | :---: | :--- | :--- | :---: |
 | [`rie-rl-v01`](crates/rie-rl-v01) | `0.1.0` | MDP Bellman contraction, DP/MC/TD, `RayonVecEnv` | `CartPole` `62.6M steps/s` (**`50.8x`** vs Python); Metal batch pack **`226x`** | `0.0` – `3.67e-8` |
 | [`rie-rl-v02`](crates/rie-rl-v02) | `0.2.0` | Double + Dueling + PER (`SumTree`) DQN, SoA Replay, Polyak | `LunarLander-2D` reaches `204.0` in `3.89 s`; Metal large-batch **`4.29x`** | `4.30e-9` – `1.49e-7` |
@@ -45,13 +45,15 @@ All crates live in a single Cargo Workspace (`edition = "2024"`, `burn = "=0.22.
 | [`rie-rl-v08`](crates/rie-rl-v08) | `0.8.0` | LLM RLVR (`GRPO` / `Dr.GRPO` / `DAPO` Clip-Higher & Dynamic Sampling) | KV-Cache **`5.14x`** (`93.5k tok/s`); unseen `Pass@1` doubled to `16.2%` | `6.83e-11` – `4.77e-7` |
 | [`rie-rl-v09`](crates/rie-rl-v09) | `0.9.0` | Multi-turn Agentic RL (`<obs>` mask), Tokio sandbox pool, Safetensors | `<obs>` mask leakage **`0.0`**; solve rate `41.2% -> 63.8%`; Tokio **`1.80M calls/s`** | `0.0` – `3.96e-7` |
 | [`rie-rl-v10`](crates/rie-rl-v10) | `1.0.0` | IMPALA V-Trace, CubeCL `0.11` fused PPO-Clip GPU kernel, `SafetyWatchdog` | CubeCL GPU **`17.38x`**; V-Trace `lag=4` **`+197.9`** over A2C; atomic ckpt | `0.0` – `9.54e-7` |
-| [`rie-rl-wasm-policy`](crates/rie-rl-wasm-policy) | `1.0.0` | Zero-dependency `wasm32-unknown-unknown` policy runtime (`[7/6]` Padé `tanh`) | **`402 B`** `.wasm` (`--release`) / **`112 B`** (`wasm-release`), `<= 1.79e-7` vs Burn `0.22.1` | `1.79e-7` |
+| [`rie-rl-wasm-policy`](crates/rie-rl-wasm-policy) | `1.0.0` | Zero-dependency `wasm32-unknown-unknown` policy runtime (`[7/6]` Padé `tanh`) | **`402 B`** `.wasm` (`--release`) / **`112 B`** (`wasm-release`), vs Burn `0.22.1` | `1.79e-7` |
+| [`rie-rl-verifier-server`](crates/rie-rl-verifier-server) | `0.1.0` | Axum + Tokio RLVR Verifier (no-`eval` math, JSON tool-call, anti-hack guards, `verl`/`TRL` adapters) | **`88,686 items/s`** over 8-thread Python HTTP (`8.01 µs/item`, `p99=10.68 ms`), 100% hack rejection | exact |
+| [`rie-rl-py2wasm`](crates/rie-rl-py2wasm) | `0.1.0` | Zero-runtime PyTorch `.safetensors` `[out, in]` -> Rust `#![no_std]` / `wasm32` compiler | `4->32->32->2` (`tanh`+`ObsNorm`): **`6,383 B`** `.wasm`, Rust **`722 ns/step`**, Live V8 WASM **`1,134 ns/step`** | `1.79e-7` (3-way) |
 
 ---
 
 ## Quick Start
 
-### 1. Format, Lint & Offline Unit Tests (All 11 Crates)
+### 1. Format, Lint & Offline Unit Tests (All 13 Crates)
 
 ```bash
 cargo fmt --all -- --check
@@ -89,18 +91,42 @@ rustup target add wasm32-unknown-unknown
 cargo build -p rie-rl-wasm-policy --profile wasm-release --target wasm32-unknown-unknown
 ```
 
+### 4. Hybrid Bridge A: Rust RLVR Verifier Microservice <-> Python `verl` / HuggingFace `TRL`
+
+```bash
+cargo build --release -p rie-rl-verifier-server
+
+# One-shot end-to-end loopback self-test + 8-worker concurrency benchmark:
+python3 crates/rie-rl-verifier-server/python/verl_trl_adapter.py \
+  --spawn-server target/release/rie-rl-verifier-server \
+  --self-test --bench --batches 80 --batch-size 64 --workers 8
+```
+
+Or start the service persistently (`POST /v1/verify`, `GET /healthz`, `GET /metrics`, `GET /metrics?format=prometheus`) and pass `make_trl_reward_func(client)` into `TRL GRPOTrainer(reward_funcs=[...])` or `verl_compute_scores_batch` into `verl`.
+
+### 5. Hybrid Bridge B: PyTorch `.safetensors` -> Rust `#![no_std]` / `wasm32` Edge Compiler
+
+```bash
+cargo build --release -p rie-rl-py2wasm
+
+# Full 3-way pipeline: Python/PyTorch export -> Rust native <= 1e-6 verify ->
+# bench -> #![no_std] codegen -> rustc wasm32 -> Live Node.js WebAssembly verify:
+python3 crates/rie-rl-py2wasm/python/verify_pipeline.py \
+  --bin target/release/rie-rl-py2wasm --activation tanh
+```
+
 ---
 
 ## Honest Ecosystem Boundary: Pure Rust vs. Rust x Python Hybrid
 
-`rie-rl` does **not** advocate rewriting multi-node 70B+ FSDP LLM clusters (`verl` / `OpenRLHF` / `TRL`) or GPU rigid-body physics suites (`Isaac Lab` / `MuJoCo MJX`) in pure Rust. Where Rust & Burn deliver decisive engineering ROI is clear:
+`rie-rl` does **not** advocate rewriting multi-node 70B+ FSDP LLM clusters (`verl` / `OpenRLHF` / `TRL`) or GPU rigid-body physics suites (`Isaac Lab` / `MuJoCo MJX`) in pure Rust. Where Rust delivers decisive engineering ROI is clear:
 
 | Workload | Recommended Stack | Why |
 | :--- | :--- | :--- |
-| CPU-bound vectorized environments, Arena MCTS, high-concurrency Tokio Agent tool sandboxes | **Pure Rust (`rie-rl`)** | Zero GIL, deterministic per-slot PRNG, flat arena layout, bounded backpressure |
+| CPU-bound vectorized environments, Arena MCTS, high-concurrency Tokio Agent tool sandboxes | **Pure Rust (`rie-rl-v01..v10`)** | Zero GIL, deterministic per-slot PRNG, flat arena layout, bounded backpressure |
 | Online control, board planning, lightweight policy updates sharing one binary with Rust Agents | **Pure Rust (`rie-rl` + Burn)** | Single binary, zero Python runtime drift, atomic Safetensors hot-reload |
-| Multi-node 7B–70B+ LLM RLVR cluster training | **Hybrid: Python `verl`/`TRL` Learner + Rust Verifier/Rollout Sandbox** | Keep mature Python FSDP/vLLM clusters while offloading verifiable tool execution & anti-hacking guards to Rust |
-| Browser WebAssembly / embedded edge policy execution | **Pure Rust (`rie-rl-wasm-policy`)** | Sub-kilobyte zero-dependency `.wasm` artifact verified to `<= 1e-6` against training weights |
+| Multi-node 7B–70B+ LLM RLVR cluster training | **Hybrid: Python `verl`/`TRL` Learner + [`rie-rl-verifier-server`](crates/rie-rl-verifier-server)** | Keep mature Python FSDP/vLLM clusters while offloading verifiable math/JSON grading & anti-hacking guards out of the GIL (`88k+ items/s`) |
+| Browser WebAssembly / embedded edge deployment of PyTorch-trained RL policies | **Hybrid: PyTorch Training + [`rie-rl-py2wasm`](crates/rie-rl-py2wasm) / [`rie-rl-wasm-policy`](crates/rie-rl-wasm-policy)** | Compile native PyTorch `[out, in]` `.safetensors` into `~6 KB` zero-dependency `#![no_std]` `.wasm` verified to `<= 1.79e-7` across all 3 runtimes |
 
 ---
 
