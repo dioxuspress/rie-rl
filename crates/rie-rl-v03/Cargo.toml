@@ -1,0 +1,23 @@
+[package]
+name = "rie-rl-v03"
+version = "0.3.0"
+description = "Policy gradient, dual-mask GAE(lambda), categorical/Gaussian distributions, and synchronous A2C"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+metal = ["burn/metal", "burn/fusion"]
+cuda = ["burn/cuda", "burn/fusion"]
+
+[dependencies]
+burn = { workspace = true, features = ["std", "flex", "autodiff", "optim"] }
+serde.workspace = true
+serde_json.workspace = true

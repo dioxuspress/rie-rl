@@ -1,0 +1,10 @@
+/target
+.DS_Store
+*.tmp
+metal_metrics.json
+*.safetensors
+telemetry.jsonl
+wasm_policy_weights.json
+rie_agent_manifest.json
+__pycache__/
+*.pyc

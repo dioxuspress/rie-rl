@@ -1,0 +1,12 @@
+{
+  "torch_version": "2.8.0",
+  "token_log_probs_max_err": 4.76837158203125e-07,
+  "schulman_k3_kl_err": 6.209081649874437e-09,
+  "grpo_loss_err": 6.828308057871268e-11,
+  "dr_grpo_loss_err": 1.8723918915330984e-08,
+  "dapo_loss_err": 4.509849547973399e-08,
+  "updated_lm_head_w_max_err": 1.4901161193847656e-08,
+  "updated_q_proj_w_max_err": 1.4901161193847656e-08,
+  "tol": 1e-05,
+  "passed": true
+}

@@ -1,0 +1,15 @@
+{
+  "torch_version": "2.8.0",
+  "extreme_u_log_prob_rel_err": 1.2754562451909658e-07,
+  "extreme_u_log_prob_abs_err": 1.904296874499778e-05,
+  "sac_critic_loss_err": 2.1157836904706073e-07,
+  "sac_actor_loss_err": 1.1211051947901396e-08,
+  "sac_alpha_loss_err": 4.8492431181657025e-09,
+  "sac_post_alpha_err": 1.6284179560344114e-09,
+  "sac_post_critic_q1_fc1_err": 4.600944514265848e-09,
+  "sac_post_actor_fc1_err": 4.630699157459617e-09,
+  "sac_post_polyak_target_err": 4.90322113466668e-09,
+  "td3_critic_loss_err": 1.552200317167518e-07,
+  "td3_actor_loss_err": 7.878303523445318e-09,
+  "td3_post_actor_fc1_err": 3.8377761801822174e-09
+}

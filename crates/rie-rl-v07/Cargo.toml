@@ -1,0 +1,23 @@
+[package]
+name = "rie-rl-v07"
+version = "0.7.0"
+description = "DreamerV3 RSSM world model with symlog twohot, KL free-bits balancing, and latent imagination actor-critic"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+metal = ["burn/metal", "burn/fusion"]
+cuda = ["burn/cuda", "burn/fusion"]
+
+[dependencies]
+burn = { workspace = true, features = ["std", "flex", "autodiff", "optim"] }
+serde.workspace = true
+serde_json.workspace = true

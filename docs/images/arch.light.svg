@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-labelledby="svg-title svg-desc" xml:space="preserve">
+  <title id="svg-title">rie-rl v1.0.0 纯 Rust 强化学习引擎架构图</title>
+  <desc id="svg-desc">Rust rie-rl v1.0.0 纯 Rust 强化学习引擎架构图：自上而下涵盖环境与并发采样（Env/RayonVecEnv、Arena MCTS、Tokio 多轮工具沙箱池）、轨迹管线与缓冲（SoA Replay/SumTree PER/V-Trace、对局与 RSSM 轨迹池、有界异步通道与滞后门禁）、核心 RL 算法族（DQN/A2C/PPO/TD3/SAC/IMPALA、AlphaZero/DreamerV3、GRPO/Dr.GRPO/DAPO）、Burn 0.22.1、CubeCL 0.11 融合内核与 SafetyWatchdog 对账门禁，以及 Flex CPU/CUDA/Metal/WGPU 多端硬件、原子 Safetensors 热加载与 wasm32 零后端推理闭环</desc>
+  <defs>
+    <style><![CDATA[
+      @keyframes archFlow {
+        from { stroke-dashoffset: 42; }
+        to   { stroke-dashoffset: 0; }
+      }
+      .flow-pulse {
+        animation: archFlow 1.5s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flow-pulse { animation: none; opacity: 0; }
+      }
+    ]]></style>
+    <pattern id="bg-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.85" fill="#CBD5E1" fill-opacity="0.38"/>
+    </pattern>
+    <filter id="card-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1640" height="1040">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="main-glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1640" height="1040">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#FB923C" flood-opacity="0.22"/>
+    </filter>
+    <marker id="arrow-main" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.6 L 10.6 6 L 1 10.4 L 3.1 6 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arrow-sec" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 1.2 2 L 10.2 6 L 1.2 10 L 2.9 6 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-dash" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="7.0" markerHeight="7.0" orient="auto-start-reverse">
+      <path d="M 1.5 2 L 10.2 6 L 1.5 10 z" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+    <clipPath id="clip-vec_env"><rect x="243.7" y="131.0" width="378.6" height="62.0" rx="8"/></clipPath>
+    <clipPath id="clip-value_policy"><rect x="243.7" y="472.0" width="378.6" height="62.0" rx="8"/></clipPath>
+    <clipPath id="clip-burn_stack"><rect x="243.7" y="642.0" width="378.6" height="62.0" rx="8"/></clipPath>
+    <clipPath id="clip-hw_backends"><rect x="243.7" y="809.0" width="378.6" height="62.0" rx="6"/></clipPath>
+    <clipPath id="clip-safetensors_bridge"><rect x="677.7" y="809.0" width="378.6" height="62.0" rx="6"/></clipPath>
+    <clipPath id="clip-wasm_edge"><rect x="1111.7" y="809.0" width="378.6" height="62.0" rx="6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="1600" height="1000" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1600" height="1000" fill="url(#bg-dots)"/>
+  <g id="header">
+    <rect x="24" y="16" width="5" height="48" rx="2.5" fill="#EA580C"/>
+    <text x="40" y="37" font-size="23" font-weight="800" fill="#0F172A"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>rie-rl v1.0.0&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>纯&#160;</tspan><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>Rust&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>强化学习引擎架构</tspan></text>
+    <text x="40" y="60" font-size="13.5" font-weight="500" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>零 Python 单二进制贯通零 GIL 并发环境、价值/策略/规划/世界模型与 LLM/Agentic RLVR、CubeCL 融合核及原子 Safetensors / wasm32 交付</tspan></text>
+  </g>
+  <g id="lanes">
+    <rect x="24" y="80.0" width="1552" height="164.4" rx="10" fill="#F0F7FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <path d="M 34.0 80.8 L 196.0 80.8 L 196.0 243.6 L 34.0 243.6 Q 24.8 243.6 24.8 234.4 L 24.8 90.0 Q 24.8 80.8 34.0 80.8 Z" fill="#E0EFFE"/>
+    <rect x="25" y="88.0" width="4.5" height="148.4" rx="2.2" fill="#0284C7"/>
+    <line x1="196" y1="86.0" x2="196" y2="238.4" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="39" y="157.7" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>环境与</tspan></text>
+    <text x="39" y="175.7" font-size="11.5" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>并发采样</tspan></text>
+    <rect x="24" y="250.4" width="1552" height="164.4" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <path d="M 34.0 251.2 L 196.0 251.2 L 196.0 414.0 L 34.0 414.0 Q 24.8 414.0 24.8 404.8 L 24.8 260.4 Q 24.8 251.2 34.0 251.2 Z" fill="#D1FAE5"/>
+    <rect x="25" y="258.4" width="4.5" height="148.4" rx="2.2" fill="#059669"/>
+    <line x1="196" y1="256.4" x2="196" y2="408.8" stroke="#6EE7B7" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="39" y="328.1" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>轨迹管线</tspan></text>
+    <text x="39" y="346.1" font-size="11.5" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>与缓冲</tspan></text>
+    <rect x="24" y="420.8" width="1552" height="164.4" rx="10" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <path d="M 34.0 421.6 L 196.0 421.6 L 196.0 584.4 L 34.0 584.4 Q 24.8 584.4 24.8 575.2 L 24.8 430.8 Q 24.8 421.6 34.0 421.6 Z" fill="#EDE9FE"/>
+    <rect x="25" y="428.8" width="4.5" height="148.4" rx="2.2" fill="#7C3AED"/>
+    <line x1="196" y1="426.8" x2="196" y2="579.2" stroke="#C4B5FD" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="39" y="498.5" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>核心 RL</tspan></text>
+    <text x="39" y="516.5" font-size="11.5" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>算法族</tspan></text>
+    <rect x="24" y="591.2" width="1552" height="164.4" rx="10" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <path d="M 34.0 592.0 L 196.0 592.0 L 196.0 754.8 L 34.0 754.8 Q 24.8 754.8 24.8 745.6 L 24.8 601.2 Q 24.8 592.0 34.0 592.0 Z" fill="#FFE4E6"/>
+    <rect x="25" y="599.2" width="4.5" height="148.4" rx="2.2" fill="#E11D48"/>
+    <line x1="196" y1="597.2" x2="196" y2="749.6" stroke="#FDA4AF" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="39" y="668.9" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Burn、融合核</tspan></text>
+    <text x="39" y="686.9" font-size="11.5" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>与守卫</tspan></text>
+    <rect x="24" y="761.6" width="1552" height="156.5" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <path d="M 34.0 762.4 L 196.0 762.4 L 196.0 917.3 L 34.0 917.3 Q 24.8 917.3 24.8 908.1 L 24.8 771.6 Q 24.8 762.4 34.0 762.4 Z" fill="#E2E8F0"/>
+    <rect x="25" y="769.6" width="4.5" height="140.5" rx="2.2" fill="#475569"/>
+    <line x1="196" y1="767.6" x2="196" y2="912.1" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="39" y="835.4" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>跨平台硬件</tspan></text>
+    <text x="39" y="853.4" font-size="11.5" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>与交付</tspan></text>
+  </g>
+  <g id="boxes">
+    <rect id="box-vec_env" x="243.7" y="131.0" width="378.6" height="62.0" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2" filter="url(#card-shadow)"/>
+    <rect x="243.7" y="131.0" width="378.6" height="3.5" fill="#0284C7" clip-path="url(#clip-vec_env)"/>
+    <text x="433.0" y="152.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>Env / RayonVecEnv</tspan></text>
+    <text x="433.0" y="167.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>CartPole · Pendulum · Reacher2D</tspan></text>
+    <text x="433.0" y="183.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Auto-Reset 保留 final_obs</tspan></text>
+    <rect id="box-arena_mcts" x="677.7" y="131.0" width="378.6" height="62.0" rx="8" fill="#F5FAFF" stroke="#38BDF8" stroke-width="1.35" stroke-dasharray="5 3"/>
+    <text x="867.0" y="151.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>Arena MCTS&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>规划树</tspan></text>
+    <text x="867.0" y="166.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>扁平 Vec&lt;MctsNode&gt; · Virtual Loss</tspan></text>
+    <text x="867.0" y="182.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Connect4 · Othello-6x6 自我博弈</tspan></text>
+    <rect id="box-agent_sandbox" x="1111.7" y="131.0" width="378.6" height="62.0" rx="18.5" fill="#F5FAFF" stroke="#38BDF8" stroke-width="1.35" stroke-dasharray="5 3"/>
+    <line x1="1119.2" y1="140.0" x2="1119.2" y2="184.0" stroke="#38BDF8" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <line x1="1482.8" y1="140.0" x2="1482.8" y2="184.0" stroke="#38BDF8" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <text x="1301.0" y="151.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>Tokio&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>多轮工具沙箱池</tspan></text>
+    <text x="1301.0" y="166.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>AgentTask · &lt;obs&gt; 掩码零泄漏</tspan></text>
+    <text x="1301.0" y="182.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>反作弊 + rie-eval Jev 混合打分</tspan></text>
+    <rect id="box-traj_queue" x="243.7" y="302.0" width="378.6" height="62.0" rx="18.5" fill="#FFFFFF" stroke="#059669" stroke-width="1.85" filter="url(#card-shadow)"/>
+    <line x1="251.2" y1="311.0" x2="251.2" y2="355.0" stroke="#059669" stroke-width="1.3" stroke-opacity="0.55" stroke-linecap="round"/>
+    <line x1="614.8" y1="311.0" x2="614.8" y2="355.0" stroke="#059669" stroke-width="1.3" stroke-opacity="0.55" stroke-linecap="round"/>
+    <text x="433.0" y="322.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>轨迹环与回放池</tspan></text>
+    <text x="433.0" y="337.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>SoA Replay · SumTree PER</tspan></text>
+    <text x="433.0" y="353.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Bounded sync_channel · V-Trace</tspan></text>
+    <rect id="box-selfplay_replay" x="677.7" y="302.0" width="378.6" height="62.0" rx="18.5" fill="#F2FBF7" stroke="#10B981" stroke-width="1.35" stroke-dasharray="5 3"/>
+    <line x1="685.2" y1="311.0" x2="685.2" y2="355.0" stroke="#10B981" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <line x1="1048.8" y1="311.0" x2="1048.8" y2="355.0" stroke="#10B981" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <text x="867.0" y="322.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>对局与潜空间轨迹池</tspan></text>
+    <text x="867.0" y="337.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>二面体对称增强 · Arena 晋级</tspan></text>
+    <text x="867.0" y="353.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>RSSM 序列切片与想象展开</tspan></text>
+    <rect id="box-rollout_pool" x="1111.7" y="302.0" width="378.6" height="62.0" rx="18.5" fill="#F2FBF7" stroke="#10B981" stroke-width="1.35" stroke-dasharray="5 3"/>
+    <line x1="1119.2" y1="311.0" x2="1119.2" y2="355.0" stroke="#10B981" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <line x1="1482.8" y1="311.0" x2="1482.8" y2="355.0" stroke="#10B981" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <text x="1301.0" y="322.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>有界异步通道与滞后门禁</tspan></text>
+    <text x="1301.0" y="337.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>tokio::sync::mpsc 背压限流</tspan></text>
+    <text x="1301.0" y="353.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Staleness 过滤 · Dynamic Sampling</tspan></text>
+    <rect id="box-value_policy" x="243.7" y="472.0" width="378.6" height="62.0" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.85" filter="url(#card-shadow)"/>
+    <rect x="243.7" y="472.0" width="378.6" height="3.5" fill="#7C3AED" clip-path="url(#clip-value_policy)"/>
+    <text x="433.0" y="493.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>价值与策略控制栈</tspan></text>
+    <text x="433.0" y="508.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Double+Dueling DQN · A2C GAE</tspan></text>
+    <text x="433.0" y="524.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>12-Detail PPO · TD3 / SAC · IMPALA</tspan></text>
+    <rect id="box-model_based" x="677.7" y="472.0" width="378.6" height="62.0" rx="8" fill="#FAF8FF" stroke="#8B5CF6" stroke-width="1.35" stroke-dasharray="5 3"/>
+    <text x="867.0" y="492.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>规划与世界模型栈</tspan></text>
+    <text x="867.0" y="507.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>AlphaZero 双头 ResNet</tspan></text>
+    <text x="867.0" y="523.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>DreamerV3 RSSM · symlog / Two-Hot</tspan></text>
+    <rect id="box-llm_rlvr" x="1111.7" y="472.0" width="378.6" height="62.0" rx="18.5" fill="#FAF8FF" stroke="#8B5CF6" stroke-width="1.35" stroke-dasharray="5 3"/>
+    <line x1="1119.2" y1="481.0" x2="1119.2" y2="525.0" stroke="#8B5CF6" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <line x1="1482.8" y1="481.0" x2="1482.8" y2="525.0" stroke="#8B5CF6" stroke-width="1.3" stroke-opacity="0.35" stroke-linecap="round"/>
+    <text x="1301.0" y="492.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>LLM &amp; Agentic RLVR&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>栈</tspan></text>
+    <text x="1301.0" y="507.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>因果 Transformer + 增量 KV-Cache</tspan></text>
+    <text x="1301.0" y="523.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>GRPO · Dr.GRPO · DAPO Clip-Higher</tspan></text>
+    <rect id="box-burn_stack" x="243.7" y="642.0" width="378.6" height="62.0" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="2.2" filter="url(#card-shadow)"/>
+    <rect x="243.7" y="642.0" width="378.6" height="3.5" fill="#E11D48" clip-path="url(#clip-burn_stack)"/>
+    <text x="433.0" y="663.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>Burn 0.22.1&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>双视图栈</tspan></text>
+    <text x="433.0" y="678.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>valid() 零图采样 · Autodiff 训练</tspan></text>
+    <text x="433.0" y="694.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Polyak 软更新 · 全局 L2 梯度裁剪</tspan></text>
+    <polygon id="box-cubecl_kernel" points="687.2,642.0 1056.3,642.0 1056.3,694.5 1046.8,704.0 677.7,704.0 677.7,651.5" fill="#FFF7F8" stroke="#FB7185" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="5 3"/>
+    <polyline points="680.7,654.5 690.2,645.0" fill="none" stroke="#E11D48" stroke-width="2.0" stroke-linecap="round"/>
+    <text x="867.0" y="662.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>#[cube(launch)]&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>融合核</tspan></text>
+    <text x="867.0" y="677.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>CubeCL 0.11 单遍融合 PPO-Clip</tspan></text>
+    <text x="867.0" y="693.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>零中间分配 · 跨后端 JIT 编译</tspan></text>
+    <rect id="box-guard_parity" x="1111.7" y="642.0" width="378.6" height="62.0" rx="8" fill="#FFF7F8" stroke="#FB7185" stroke-width="1.35" stroke-dasharray="6 4"/>
+    <text x="1301.0" y="662.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>SafetyWatchdog &amp;&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>对账</tspan></text>
+    <text x="1301.0" y="677.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>NaN / KL 自动回滚 · JSONL 遥测</tspan></text>
+    <text x="1301.0" y="693.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>10 章 PyTorch &lt;= 1e-5 黄金门禁</tspan></text>
+    <rect id="box-hw_backends" x="243.7" y="809.0" width="378.6" height="62.0" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.85" filter="url(#card-shadow)"/>
+    <rect x="243.7" y="867.0" width="378.6" height="4.0" fill="#475569" clip-path="url(#clip-hw_backends)"/>
+    <rect x="247.2" y="812.5" width="371.6" height="53.0" rx="3.5" fill="none" stroke="#334155" stroke-width="0.8" stroke-opacity="0.4"/>
+    <text x="433.0" y="828.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>多端计算后端</tspan></text>
+    <text x="433.0" y="843.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Flex CPU · NVIDIA CUDA</tspan></text>
+    <text x="433.0" y="859.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Apple Metal · WGPU / Vulkan</tspan></text>
+    <rect id="box-safetensors_bridge" x="677.7" y="809.0" width="378.6" height="62.0" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.85" filter="url(#card-shadow)"/>
+    <rect x="677.7" y="867.0" width="378.6" height="4.0" fill="#475569" clip-path="url(#clip-safetensors_bridge)"/>
+    <rect x="681.2" y="812.5" width="371.6" height="53.0" rx="3.5" fill="none" stroke="#334155" stroke-width="0.8" stroke-opacity="0.4"/>
+    <text x="867.0" y="828.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>原子&#160;</tspan><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>Safetensors&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>契约</tspan></text>
+    <text x="867.0" y="843.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Write-Fsync-Rename 零损坏落盘</tspan></text>
+    <text x="867.0" y="859.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>热加载至 rie-agent / rie-eval</tspan></text>
+    <rect id="box-wasm_edge" x="1111.7" y="809.0" width="378.6" height="62.0" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.85" filter="url(#card-shadow)"/>
+    <rect x="1111.7" y="867.0" width="378.6" height="4.0" fill="#475569" clip-path="url(#clip-wasm_edge)"/>
+    <rect x="1115.2" y="812.5" width="371.6" height="53.0" rx="3.5" fill="none" stroke="#334155" stroke-width="0.8" stroke-opacity="0.4"/>
+    <text x="1301.0" y="828.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A"><tspan font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'>wasm32&#160;</tspan><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>零后端策略</tspan></text>
+    <text x="1301.0" y="843.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>wasm_policy 独立 crate (Padé tanh)</tspan></text>
+    <text x="1301.0" y="859.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>浏览器 / WASI 边缘微秒级推理</tspan></text>
+  </g>
+  <g id="edges">
+    <path d="M 1304.0 642.0 L 1304.0 559.0 Q 1304.0 552.0 1311.0 552.0 L 1465.3 552.0 Q 1472.0 552.0 1472.0 545.3 L 1472.0 536.0" fill="none" stroke="#64748B" stroke-width="1.65" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrow-dash)"/>
+    <path d="M 864.0 193.0 L 864.0 300.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 864.0 364.0 L 864.0 470.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 1304.0 193.0 L 1304.0 300.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 1304.0 364.0 L 1304.0 470.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 864.0 534.0 L 864.0 609.0 Q 864.0 616.0 857.0 616.0 L 446.7 616.0 Q 440.0 616.0 440.0 622.7 L 440.0 628.6 Q 440.0 632.0 436.6 632.0 L 435.4 632.0 Q 432.0 632.0 432.0 635.4 L 432.0 640.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 1136.0 534.0 L 1136.0 609.0 Q 1136.0 616.0 1129.0 616.0 L 878.7 616.0 Q 872.0 616.0 872.0 622.7 L 872.0 625.3 Q 872.0 632.0 865.3 632.0 L 603.4 632.0 Q 600.0 632.0 600.0 635.4 L 600.0 640.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 622.3 672.0 L 675.7 672.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 864.0 704.0 L 864.0 777.0 Q 864.0 784.0 857.0 784.0 L 718.7 784.0 Q 712.0 784.0 712.0 790.7 L 712.0 793.3 Q 712.0 800.0 705.3 800.0 L 602.9 800.0 Q 600.0 800.0 600.0 802.9 L 600.0 807.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path d="M 1032.0 809.0 L 1032.0 791.0 Q 1032.0 784.0 1039.0 784.0 L 1505.0 784.0 Q 1512.0 784.0 1512.0 777.0 L 1512.0 167.0 Q 1512.0 160.0 1505.0 160.0 L 1492.3 160.0" fill="none" stroke="#475569" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow-sec)"/>
+    <path class="flow-pulse" d="M 432.0 193.0 L 432.0 300.0" fill="none" stroke="#FB923C" stroke-width="5.2" stroke-dasharray="5 37" stroke-linecap="round" stroke-opacity="0.32"/>
+    <path d="M 432.0 193.0 L 432.0 300.0" fill="none" stroke="#EA580C" stroke-width="2.8" stroke-linejoin="round" filter="url(#main-glow)" marker-end="url(#arrow-main)"/>
+    <circle cx="432.0" cy="193.0" r="3.4" fill="#EA580C" stroke="#F0F7FF" stroke-width="1.4"/>
+    <path class="flow-pulse" d="M 432.0 364.0 L 432.0 470.0" fill="none" stroke="#FB923C" stroke-width="5.2" stroke-dasharray="5 37" stroke-linecap="round" stroke-opacity="0.32"/>
+    <path d="M 432.0 364.0 L 432.0 470.0" fill="none" stroke="#EA580C" stroke-width="2.8" stroke-linejoin="round" filter="url(#main-glow)" marker-end="url(#arrow-main)"/>
+    <circle cx="432.0" cy="364.0" r="3.4" fill="#EA580C" stroke="#ECFDF5" stroke-width="1.4"/>
+    <path class="flow-pulse" d="M 432.0 534.0 L 432.0 609.0 Q 432.0 616.0 425.0 616.0 L 271.0 616.0 Q 264.0 616.0 264.0 623.0 L 264.0 640.0" fill="none" stroke="#FB923C" stroke-width="5.2" stroke-dasharray="5 37" stroke-linecap="round" stroke-opacity="0.32"/>
+    <path d="M 432.0 534.0 L 432.0 609.0 Q 432.0 616.0 425.0 616.0 L 271.0 616.0 Q 264.0 616.0 264.0 623.0 L 264.0 640.0" fill="none" stroke="#EA580C" stroke-width="2.8" stroke-linejoin="round" filter="url(#main-glow)" marker-end="url(#arrow-main)"/>
+    <circle cx="432.0" cy="534.0" r="3.4" fill="#EA580C" stroke="#F5F3FF" stroke-width="1.4"/>
+    <path class="flow-pulse" d="M 264.0 704.0 L 264.0 807.0" fill="none" stroke="#FB923C" stroke-width="5.2" stroke-dasharray="5 37" stroke-linecap="round" stroke-opacity="0.32"/>
+    <path d="M 264.0 704.0 L 264.0 807.0" fill="none" stroke="#EA580C" stroke-width="2.8" stroke-linejoin="round" filter="url(#main-glow)" marker-end="url(#arrow-main)"/>
+    <circle cx="264.0" cy="704.0" r="3.4" fill="#EA580C" stroke="#FFF1F2" stroke-width="1.4"/>
+    <circle cx="696.0" cy="800.0" r="4.4" fill="#F1F5F9"/>
+    <path class="flow-pulse" d="M 600.0 704.0 L 600.0 777.0 Q 600.0 784.0 607.0 784.0 L 689.0 784.0 Q 696.0 784.0 696.0 791.0 L 696.0 807.0" fill="none" stroke="#FB923C" stroke-width="5.2" stroke-dasharray="5 37" stroke-linecap="round" stroke-opacity="0.32"/>
+    <path d="M 600.0 704.0 L 600.0 777.0 Q 600.0 784.0 607.0 784.0 L 689.0 784.0 Q 696.0 784.0 696.0 791.0 L 696.0 807.0" fill="none" stroke="#EA580C" stroke-width="2.8" stroke-linejoin="round" filter="url(#main-glow)" marker-end="url(#arrow-main)"/>
+    <circle cx="600.0" cy="704.0" r="3.4" fill="#EA580C" stroke="#FFF1F2" stroke-width="1.4"/>
+    <path class="flow-pulse" d="M 1056.3 840.0 L 1109.7 840.0" fill="none" stroke="#FB923C" stroke-width="5.2" stroke-dasharray="5 37" stroke-linecap="round" stroke-opacity="0.32"/>
+    <path d="M 1056.3 840.0 L 1109.7 840.0" fill="none" stroke="#EA580C" stroke-width="2.8" stroke-linejoin="round" filter="url(#main-glow)" marker-end="url(#arrow-main)"/>
+    <circle cx="1056.3" cy="840.0" r="3.4" fill="#EA580C" stroke="#F1F5F9" stroke-width="1.4"/>
+  </g>
+  <g id="labels">
+    <rect x="1296.9" y="542.8" width="94.9" height="18.5" rx="5" fill="#F8FAFC" fill-opacity="0.97" stroke="#64748B" stroke-width="1.0" stroke-dasharray="3.5 2.5"/>
+    <text x="1344.4" y="556.0" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>回滚守卫与对账</tspan></text>
+    <line x1="873.0" y1="256.7" x2="864.0" y2="247.5" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="864.0" cy="247.5" r="1.8" fill="#94A3B8"/>
+    <rect x="869.0" y="238.2" width="94.6" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="916.3" y="251.4" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>PUCT 搜索对局</tspan></text>
+    <line x1="873.0" y1="408.8" x2="864.0" y2="418.0" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="864.0" cy="418.0" r="1.8" fill="#94A3B8"/>
+    <rect x="869.0" y="408.8" width="94.9" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="916.5" y="422.1" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>样本与想象展开</tspan></text>
+    <line x1="1313.0" y1="256.7" x2="1304.0" y2="247.5" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="1304.0" cy="247.5" r="1.8" fill="#94A3B8"/>
+    <rect x="1309.0" y="238.2" width="83.1" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="1350.5" y="251.4" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>多轮异步轨迹</tspan></text>
+    <line x1="1313.0" y1="408.8" x2="1304.0" y2="418.0" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="1304.0" cy="418.0" r="1.8" fill="#94A3B8"/>
+    <rect x="1309.0" y="408.8" width="94.9" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="1356.5" y="422.1" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>去噪有效组样本</tspan></text>
+    <rect x="669.8" y="606.8" width="83.1" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="711.3" y="620.0" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>双阶段图隔离</tspan></text>
+    <rect x="884.5" y="606.8" width="101.8" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="935.4" y="620.0" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Token 策略损失</tspan></text>
+    <line x1="664.4" y1="708.8" x2="664.4" y2="672.0" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="664.4" cy="672.0" r="1.8" fill="#94A3B8"/>
+    <rect x="605.5" y="708.8" width="117.9" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="664.5" y="722.0" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>单遍 PPO-Clip 核</tspan></text>
+    <rect x="705.9" y="774.8" width="121.7" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="766.8" y="788.0" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>PTX / MSL / WGSL</tspan></text>
+    <rect x="1349.3" y="774.8" width="94.9" height="18.5" rx="5" fill="#FFFFFF" fill-opacity="0.97" stroke="#94A3B8" stroke-width="0.95"/>
+    <text x="1396.8" y="788.0" text-anchor="middle" font-size="11.2" font-weight="500" fill="#334155"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>热加载回灌闭环</tspan></text>
+    <line x1="441.0" y1="256.7" x2="432.0" y2="247.5" stroke="#EA580C" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="432.0" cy="247.5" r="1.8" fill="#EA580C"/>
+    <rect x="437.0" y="238.2" width="117.0" height="18.5" rx="5" fill="#FFF7ED" fill-opacity="0.97" stroke="#EA580C" stroke-width="1.25"/>
+    <circle cx="450.8" cy="247.4" r="6.5" fill="#EA580C"/>
+    <text x="450.8" y="250.8" text-anchor="middle" font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' font-size="9.4" font-weight="800" fill="#FFFFFF">1</text>
+    <text x="462.8" y="251.4" font-size="11.2" font-weight="700" fill="#9A3412"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>批量步进与采样</tspan></text>
+    <line x1="441.0" y1="408.8" x2="432.0" y2="418.0" stroke="#EA580C" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="432.0" cy="418.0" r="1.8" fill="#EA580C"/>
+    <rect x="437.0" y="408.8" width="156.6" height="18.5" rx="5" fill="#FFF7ED" fill-opacity="0.97" stroke="#EA580C" stroke-width="1.25"/>
+    <circle cx="451.3" cy="418.1" r="6.5" fill="#EA580C"/>
+    <text x="451.3" y="421.4" text-anchor="middle" font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' font-size="9.4" font-weight="800" fill="#FFFFFF">2</text>
+    <text x="463.3" y="422.1" font-size="11.2" font-weight="700" fill="#9A3412"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>GAE / V-Trace 优势</tspan></text>
+    <rect x="306.9" y="606.8" width="129.3" height="18.5" rx="5" fill="#FFF7ED" fill-opacity="0.97" stroke="#EA580C" stroke-width="1.25"/>
+    <circle cx="320.8" cy="616.0" r="6.5" fill="#EA580C"/>
+    <text x="320.8" y="619.3" text-anchor="middle" font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' font-size="9.4" font-weight="800" fill="#FFFFFF">3</text>
+    <text x="332.8" y="620.0" font-size="11.2" font-weight="700" fill="#9A3412"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>梯度更新与软同步</tspan></text>
+    <line x1="273.0" y1="765.7" x2="264.0" y2="756.5" stroke="#EA580C" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="264.0" cy="756.5" r="1.8" fill="#EA580C"/>
+    <rect x="269.0" y="747.2" width="167.5" height="18.5" rx="5" fill="#FFF7ED" fill-opacity="0.97" stroke="#EA580C" stroke-width="1.25"/>
+    <circle cx="283.4" cy="756.5" r="6.5" fill="#EA580C"/>
+    <text x="283.4" y="759.8" text-anchor="middle" font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' font-size="9.4" font-weight="800" fill="#FFFFFF">4</text>
+    <text x="295.4" y="760.5" font-size="11.2" font-weight="700" fill="#9A3412"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>Flex / CUDA / Metal</tspan></text>
+    <rect x="570.7" y="774.8" width="104.7" height="18.5" rx="5" fill="#FFF7ED" fill-opacity="0.97" stroke="#EA580C" stroke-width="1.25"/>
+    <circle cx="584.3" cy="784.0" r="6.5" fill="#EA580C"/>
+    <text x="584.3" y="787.3" text-anchor="middle" font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' font-size="9.4" font-weight="800" fill="#FFFFFF">5</text>
+    <text x="596.3" y="788.0" font-size="11.2" font-weight="700" fill="#9A3412"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>原子权重导出</tspan></text>
+    <line x1="1084.0" y1="876.8" x2="1084.0" y2="840.0" stroke="#EA580C" stroke-width="1.0" stroke-dasharray="2 2" stroke-opacity="0.8"/>
+    <circle cx="1084.0" cy="840.0" r="1.8" fill="#EA580C"/>
+    <rect x="1008.8" y="876.8" width="150.5" height="18.5" rx="5" fill="#FFF7ED" fill-opacity="0.97" stroke="#EA580C" stroke-width="1.25"/>
+    <circle cx="1023.0" cy="886.0" r="6.5" fill="#EA580C"/>
+    <text x="1023.0" y="889.3" text-anchor="middle" font-family='ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' font-size="9.4" font-weight="800" fill="#FFFFFF">6</text>
+    <text x="1035.0" y="890.0" font-size="11.2" font-weight="700" fill="#9A3412"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>零依赖 wasm32 部署</tspan></text>
+  </g>
+  <g id="legend" filter="url(#card-shadow)">
+    <rect x="1241.0" y="918.0" width="335.0" height="74.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <circle cx="1255.0" cy="935.0" r="2.8" fill="#EA580C"/>
+    <line x1="1255.0" y1="935.0" x2="1297.0" y2="935.0" stroke="#EA580C" stroke-width="2.8" marker-end="url(#arrow-main)"/>
+    <text x="1309.0" y="939.0" font-size="11.5" font-weight="600" fill="#0F172A"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>橙色实线：端到端训练与端侧交付主链路</tspan></text>
+    <line x1="1255.0" y1="955.0" x2="1297.0" y2="955.0" stroke="#475569" stroke-width="1.7" marker-end="url(#arrow-sec)"/>
+    <text x="1309.0" y="959.0" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>灰色实线：规划 / 异步沙箱 / 融合核数据流</tspan></text>
+    <line x1="1255.0" y1="975.0" x2="1297.0" y2="975.0" stroke="#64748B" stroke-width="1.65" stroke-dasharray="5 3" marker-end="url(#arrow-dash)"/>
+    <text x="1309.0" y="979.0" font-size="11.5" font-weight="400" fill="#475569"><tspan font-family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif'>灰色虚线：自愈守卫与数值对账门禁</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+[package]
+name = "rie-rl-v10"
+version = "1.0.0"
+description = "Asynchronous IMPALA V-Trace, single-pass CubeCL 0.11 fused PPO-Clip GPU kernel, atomic checkpoints, and SafetyWatchdog"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+metal = ["burn/metal", "burn/fusion", "cubecl/metal"]
+cuda = ["burn/cuda", "burn/fusion", "cubecl/cuda"]
+
+[dependencies]
+burn = { workspace = true, features = ["std", "flex", "autodiff", "optim"] }
+cubecl.workspace = true
+safetensors.workspace = true
+serde.workspace = true
+serde_json.workspace = true

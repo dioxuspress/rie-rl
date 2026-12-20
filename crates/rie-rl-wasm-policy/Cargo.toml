@@ -1,0 +1,16 @@
+[package]
+name = "rie-rl-wasm-policy"
+version = "1.0.0"
+description = "Zero-dependency wasm32-unknown-unknown policy inference runtime exported from rie-rl"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true

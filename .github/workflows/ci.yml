@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy workspace (zero unwrap/expect)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace unit tests
+        run: cargo test --workspace
+
+      - name: Check Apple Metal feature compilation
+        if: runner.os == 'macOS'
+        run: cargo check --workspace --exclude rie-rl-wasm-policy --features metal
+
+  wasm-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust stable with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build zero-dependency wasm32 policy module
+        run: cargo build -p rie-rl-wasm-policy --profile wasm-release --target wasm32-unknown-unknown
+
+      - name: Verify wasm32 artifact size budget (<= 1024 bytes)
+        run: |
+          WASM="target/wasm32-unknown-unknown/wasm-release/rie_rl_wasm_policy.wasm"
+          SIZE=$(wc -c < "$WASM" | tr -d ' ')
+          echo "rie_rl_wasm_policy.wasm size: ${SIZE} bytes"
+          test "$SIZE" -le 1024

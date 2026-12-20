@@ -1,0 +1,23 @@
+[package]
+name = "rie-rl-v02"
+version = "0.2.0"
+description = "Double + Dueling + Prioritized Experience Replay (SumTree) DQN with SoA replay buffer and Polyak updates"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+metal = ["burn/metal", "burn/fusion"]
+cuda = ["burn/cuda", "burn/fusion"]
+
+[dependencies]
+burn = { workspace = true, features = ["std", "flex", "autodiff", "optim"] }
+serde.workspace = true
+serde_json.workspace = true

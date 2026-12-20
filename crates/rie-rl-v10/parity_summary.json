@@ -1,0 +1,10 @@
+{
+  "torch_version": "2.8.0",
+  "vtrace_vs_max_err": 9.5367431640625e-07,
+  "vtrace_pg_adv_max_err": 7.152557373046875e-07,
+  "cubecl_fused_ppo_gpu_max_err": 3.5762786865234375e-07,
+  "wasm_vs_burn_max_err": 1.7881393e-07,
+  "atomic_ckpt_roundtrip_err": 0.0,
+  "tol": 1e-05,
+  "passed": true
+}

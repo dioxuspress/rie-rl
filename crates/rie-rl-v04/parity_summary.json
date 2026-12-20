@@ -1,0 +1,14 @@
+{
+  "torch_version": "2.8.0",
+  "policy_loss_err": 1.0796966556925192e-08,
+  "value_loss_err": 3.249824526152523e-08,
+  "entropy_err": 1.537094118653215e-08,
+  "total_loss_err": 2.2190402987343205e-08,
+  "approx_kl_err": 1.4990619658789006e-08,
+  "clip_fraction_err": 0.0,
+  "pre_clip_grad_norm_err": 9.796142785845063e-10,
+  "post_adam_actor_fc1_err": 4.321823121600232e-09,
+  "post_adam_critic_out_err": 5.65338134639326e-09,
+  "cont_log_prob_err": 6.043914790865301e-08,
+  "cont_entropy_err": 8.909606941109871e-08
+}

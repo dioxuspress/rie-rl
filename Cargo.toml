@@ -1,0 +1,44 @@
+[workspace]
+members = [
+  "crates/rie-rl-v01",
+  "crates/rie-rl-v02",
+  "crates/rie-rl-v03",
+  "crates/rie-rl-v04",
+  "crates/rie-rl-v05",
+  "crates/rie-rl-v06",
+  "crates/rie-rl-v07",
+  "crates/rie-rl-v08",
+  "crates/rie-rl-v09",
+  "crates/rie-rl-v10",
+  "crates/rie-rl-wasm-policy",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/yuxuetr/rie-rl"
+homepage = "https://rustineverything.app/course/rust-rl-burn"
+authors = ["yuxuetr <54.yeying@gmail.com>"]
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+undocumented_unsafe_blocks = "deny"
+
+[workspace.dependencies]
+burn = { version = "=0.22.1", default-features = false }
+cubecl = { version = "0.11", default-features = false, features = ["std", "wgpu"] }
+rayon = "1.11"
+safetensors = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+debug = false
+strip = true

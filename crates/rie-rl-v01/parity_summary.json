@@ -1,0 +1,8 @@
+{
+  "torch_version": "2.8.0",
+  "dp_v_star_max_abs_err": 0.0,
+  "cartpole_50step_max_abs_err": 2.2191669502014122e-08,
+  "pendulum_50step_max_abs_err": 3.6663991842544874e-08,
+  "python_cartpole_1env_sps": 1311999.1,
+  "python_cartpole_64env_sync_sps": 1233161.6
+}

@@ -1,0 +1,15 @@
+{
+  "torch_version": "2.8.0",
+  "forward_logits_max_err": 7.450580596923828e-09,
+  "forward_values_max_err": 1.4901161193847656e-08,
+  "policy_loss_err": 1.8739318763394408e-08,
+  "value_loss_err": 2.9922485600408777e-09,
+  "total_loss_err": 3.425292982583983e-08,
+  "updated_stem_conv_max_err": 7.450580596923828e-09,
+  "updated_policy_fc_max_err": 1.862645149230957e-09,
+  "updated_value_fc2_max_err": 0.0,
+  "mcts_puct_visits_max_diff": 0,
+  "mcts_puct_root_value_err": 6.430089294351404e-09,
+  "tol": 1e-05,
+  "passed": true
+}

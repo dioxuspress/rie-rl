@@ -1,0 +1,17 @@
+{
+  "torch_version": "2.8.0",
+  "recon_loss_err": 3.996582043086505e-08,
+  "reward_twohot_loss_err": 2.045532228045488e-07,
+  "cont_bce_loss_err": 4.20700074776903e-09,
+  "kl_dyn_freebits_err": 0.0,
+  "kl_rep_freebits_err": 0.0,
+  "wm_total_loss_err": 2.038269046877872e-07,
+  "updated_gru_fc_w_max_err": 1.4901161193847656e-08,
+  "imag_lambda_returns_t0_max_err": 4.470348358154297e-07,
+  "actor_loss_err": 1.304681014890896e-07,
+  "critic_twohot_loss_err": 1.0327148425304244e-07,
+  "updated_actor_fc1_w_max_err": 1.4901161193847656e-08,
+  "updated_critic_out_w_max_err": 7.450580596923828e-09,
+  "tol": 1e-05,
+  "passed": true
+}
