@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README_CN.md)
 
-[![CI](https://github.com/yuxuetr/rie-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/yuxuetr/rie-rl/actions/workflows/ci.yml)
+[![CI](https://github.com/dioxuspress/rie-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/dioxuspress/rie-rl/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_Edition-orange.svg)](https://www.rust-lang.org/)
 [![Burn 0.22.1](https://img.shields.io/badge/Burn-0.22.1-red.svg)](https://burn.dev/)
